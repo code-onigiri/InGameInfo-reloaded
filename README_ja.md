@@ -35,7 +35,7 @@ nix develop .#mc1211 -c bash -c 'cd versions/1.21.1 && ./gradlew build'
 nix develop .#mc2612 -c bash -c 'cd versions/26.1.2 && ./gradlew build'
 ```
 
-成果物は `versions/<version>/build/libs/ingameinforeloaded-2.9.2.105.jar` です。対応する
+成果物は `versions/<version>/build/libs/ingameinforeloaded-2.9.2.106.jar` です。対応する
 Minecraft の `mods/` ディレクトリへ入れます。Nix を使わない場合は、各バージョンに
 合った JDK と同梱の Gradle wrapper を用意してください。
 
@@ -154,7 +154,7 @@ XML の本文で `<` を書くときは `&lt;` にしてください。詳細は
 ├── LICENSE                    # MIT
 ├── README.md                  # 英語版
 ├── README_ja.md               # 日本語版
-├── common/                    # バージョン非依存の設計メモ
+├── common/                    # バージョン間で共有する Java ソース
 ├── docs/                      # 利用者・開発者向けの文書
 ├── gradle/debug-mods.gradle   # 開発用 MOD のカタログ・取得・deobf
 ├── scripts/render-test.sh     # Xvfb + llvmpipe で HUD を撮影

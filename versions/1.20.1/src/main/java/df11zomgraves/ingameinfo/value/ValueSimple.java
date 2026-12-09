@@ -11,10 +11,8 @@ public abstract class ValueSimple extends Value {
 
     @Override
     public Value setRawValue(final String value, final boolean isText) {
-        this.value = DOLLAR_COLOR_CODE.matcher(value).replaceAll("\u00a7");
-        if (isText) {
-            this.value = ESCAPED_CHARS.matcher(this.value).replaceAll("$1");
-        }
+        final String text = isText ? ESCAPED_CHARS.matcher(value).replaceAll("$1") : value;
+        this.value = Expression.replaceInText(text, literal -> DOLLAR_COLOR_CODE.matcher(literal).replaceAll("\u00a7"), false);
         return this;
     }
 
@@ -23,7 +21,7 @@ public abstract class ValueSimple extends Value {
         // Only a section sign that forms a formatting code came from a '$'
         // escape; any other literal section sign is kept as-is so that the
         // load/save round trip does not rewrite it.
-        String str = SECTION_COLOR_CODE.matcher(this.value).replaceAll("\\$");
+        String str = Expression.replaceInText(this.value, literal -> SECTION_COLOR_CODE.matcher(literal).replaceAll("\\$"), false);
         if (isText) {
             str = UNESCAPED_CHARS.matcher(str).replaceAll("\\\\$1");
         }

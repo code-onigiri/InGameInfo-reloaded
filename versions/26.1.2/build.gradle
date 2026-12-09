@@ -48,6 +48,7 @@ neoForge {
     }
 }
 
+sourceSets.main.java.srcDir '../../common/src/main/java'
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 tasks.named('processResources', ProcessResources).configure {

@@ -1,3 +1,10 @@
+InGameInfo XML 2.9.2.106，Release，2026/12/09
+通用
+	1.修复 %1$d 等带参数编号的 HUD 格式说明符。
+	2.同一个 HUD 格式参数可以用于不同的转换。
+	3.修复 %c 无法显示 Unicode 补充字符的问题。
+	4.未闭合的 HUD 表达式保留原文。
+
 InGameInfo XML 2.9.2.105，Release，2026/11/08
 通用
 	1.修复 pitch 标签显示 yaw 的问题，并修复 daytime、dimension、localtemperature、speedy 等多个标签的返回值错误。

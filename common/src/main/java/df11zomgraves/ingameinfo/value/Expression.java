@@ -9,6 +9,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import df11zomgraves.ingameinfo.tag.TagRegistry;
 
@@ -33,6 +36,8 @@ import df11zomgraves.ingameinfo.tag.TagRegistry;
  */
 public final class Expression {
     private static final int CACHE_SIZE = 512;
+    private static final Pattern FORMAT_SPECIFIER =
+            Pattern.compile("%(?:([0-9]+)\\$)?([-#+ 0,(<]*)([0-9]*(?:\\.[0-9]+)?)([tT]?)([a-zA-Z%])");
     private static final Map<String, Optional<Node>> CACHE = Collections.synchronizedMap(
             new LinkedHashMap<String, Optional<Node>>(CACHE_SIZE, 0.75f, true) {
                 private static final long serialVersionUID = 1L;
@@ -44,6 +49,56 @@ public final class Expression {
             });
 
     private Expression() {
+    }
+
+    static String replaceInText(final String text, final UnaryOperator<String> replaceLiteral,
+            final boolean evaluateExpressions) {
+        int open = text.indexOf("{{");
+        if (open < 0) {
+            return replaceLiteral.apply(text);
+        }
+
+        final StringBuilder result = new StringBuilder(text.length());
+        int index = 0;
+        do {
+            result.append(replaceLiteral.apply(text.substring(index, open)));
+            final int close = findExpressionEnd(text, open + 2);
+            if (close < 0) {
+                return result.append(text, open, text.length()).toString();
+            }
+            if (evaluateExpressions) {
+                try {
+                    result.append(evaluate(text.substring(open + 2, close)));
+                } catch (final RuntimeException e) {
+                    result.append(text, open, close + 2);
+                }
+            } else {
+                result.append(text, open, close + 2);
+            }
+            index = close + 2;
+            open = text.indexOf("{{", index);
+        } while (open >= 0);
+        return result.append(replaceLiteral.apply(text.substring(index))).toString();
+    }
+
+    private static int findExpressionEnd(final String text, final int from) {
+        char quote = 0;
+        for (int i = from; i < text.length() - 1; i++) {
+            final char c = text.charAt(i);
+            if (quote != 0) {
+                if (c == '\\') {
+                    i++;
+                } else if (c == quote) {
+                    quote = 0;
+                }
+            } else if (c == '"' || c == '\'') {
+                quote = c;
+            } else if (c == '}' && text.charAt(i + 1) == '}') {
+                return i;
+            }
+        }
+        // An unterminated quote must not swallow subsequent expressions.
+        return quote == 0 ? -1 : text.indexOf("}}", from);
     }
 
     public static String evaluate(final String source) {
@@ -187,88 +242,60 @@ public final class Expression {
     }
 
     private static String format(final String pattern, final List<Object> arguments) {
-        final Object[] values = arguments.toArray();
+        int start = pattern.indexOf('%');
+        if (start < 0) {
+            return pattern;
+        }
+        final Matcher specifier = FORMAT_SPECIFIER.matcher(pattern);
+        final StringBuilder normalized = new StringBuilder(pattern.length());
+        final List<Object> values = new ArrayList<>(arguments.size());
         int sequential = 0;
         int previous = -1;
-        for (int i = 0; i < pattern.length(); i++) {
-            final char c = pattern.charAt(i);
-            if (c != '%') {
-                continue;
+        int literalStart = 0;
+        do {
+            if (!specifier.region(start, pattern.length()).lookingAt()) {
+                throw new ExpressionException("Invalid format string");
             }
-            if (i + 1 < pattern.length() && pattern.charAt(i + 1) == '%') {
-                i++;
-                continue;
+            final int end = specifier.end();
+            final String explicit = specifier.group(1);
+            final int explicitIndex = explicit == null ? 0 : Integer.parseInt(explicit);
+            if (explicit != null && explicitIndex == 0) {
+                throw new ExpressionException("Format argument indices start at 1");
             }
-
-            int j = i + 1;
-            int explicit = -1;
-            final int digitsStart = j;
-            while (j < pattern.length() && Character.isDigit(pattern.charAt(j))) {
-                j++;
-            }
-            if (j < pattern.length() && pattern.charAt(j) == '$' && j > digitsStart) {
-                explicit = Integer.parseInt(pattern.substring(digitsStart, j)) - 1;
-                j++;
+            final String flags = specifier.group(2);
+            final String date = specifier.group(4);
+            final char conversion = pattern.charAt(end - 1);
+            normalized.append(pattern, literalStart, start);
+            if (date.isEmpty() && (conversion == '%' || conversion == 'n')) {
+                normalized.append(pattern, start, end);
             } else {
-                j = digitsStart;
-            }
-            boolean reusePrevious = false;
-            while (j < pattern.length() && "<-+ 0,#(".indexOf(pattern.charAt(j)) >= 0) {
-                if (pattern.charAt(j) == '<') {
-                    reusePrevious = true;
+                final int reuse = flags.indexOf('<');
+                final int index;
+                if (reuse >= 0) {
+                    if (previous < 0 || reuse != flags.lastIndexOf('<')) {
+                        throw new ExpressionException("Invalid previous argument reference");
+                    }
+                    index = previous;
+                } else {
+                    index = explicitIndex == 0 ? sequential++ : explicitIndex - 1;
                 }
-                j++;
-            }
-            while (j < pattern.length() && Character.isDigit(pattern.charAt(j))) {
-                j++;
-            }
-            if (j < pattern.length() && pattern.charAt(j) == '.') {
-                j++;
-                while (j < pattern.length() && Character.isDigit(pattern.charAt(j))) {
-                    j++;
+                if (index >= arguments.size()) {
+                    throw new ExpressionException("Not enough arguments for format string");
                 }
-            }
-            if (j >= pattern.length()) {
-                break;
-            }
-
-            char conversion = pattern.charAt(j);
-            boolean date = false;
-            if (conversion == 't' || conversion == 'T') {
-                date = true;
-                if (j + 1 >= pattern.length()) {
-                    break;
-                }
-                conversion = pattern.charAt(j + 1);
-                j++;
-            }
-            if (conversion == 'n') {
-                i = j;
-                continue;
-            }
-
-            final int index;
-            if (reusePrevious) {
-                if (previous < 0) {
-                    throw new ExpressionException("No previous argument to reuse with '<'");
-                }
-                index = previous;
-            } else if (explicit >= 0) {
-                index = explicit;
                 previous = index;
-            } else {
-                index = sequential++;
-                previous = index;
+                final Object value = arguments.get(index);
+                // Give each conversion its own argument so reuse never changes another conversion's type.
+                values.add(date.isEmpty() ? coerceFormatArgument(conversion, value) : toLong(value));
+                normalized.append('%').append(flags.replace("<", "")).append(specifier.group(3))
+                        .append(date).append(conversion);
             }
-            if (index < 0 || index >= values.length) {
-                throw new ExpressionException("Not enough arguments for format string");
-            }
-            values[index] = date ? toLong(values[index]) : coerceFormatArgument(conversion, values[index]);
-            i = j;
-        }
+            literalStart = end;
+            start = pattern.indexOf('%', end);
+        } while (start >= 0);
+        normalized.append(pattern, literalStart, pattern.length());
 
         try {
-            return String.format(Locale.ENGLISH, pattern, values);
+            return String.format(Locale.ENGLISH, normalized.toString(), values.toArray());
         } catch (final RuntimeException e) {
             throw new ExpressionException("Invalid format string", e);
         }
@@ -291,14 +318,11 @@ public final class Expression {
                 return toDouble(value);
             case 'c':
             case 'C':
-                if (value instanceof Character) {
-                    return value;
-                }
                 if (value instanceof Number) {
-                    return (char) ((Number) value).intValue();
+                    return toInt(value);
                 }
                 final String string = asString(value);
-                return string.isEmpty() ? '\0' : string.charAt(0);
+                return string.isEmpty() ? 0 : string.codePointAt(0);
             default:
                 return value;
         }

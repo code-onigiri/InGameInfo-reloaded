@@ -38,7 +38,7 @@ nix develop .#mc1211 -c bash -c 'cd versions/1.21.1 && ./gradlew build'
 nix develop .#mc2612 -c bash -c 'cd versions/26.1.2 && ./gradlew build'
 ```
 
-The jar is written to `versions/<version>/build/libs/ingameinforeloaded-2.9.2.105.jar`. Put it
+The jar is written to `versions/<version>/build/libs/ingameinforeloaded-2.9.2.106.jar`. Put it
 in the `mods/` directory of the matching Minecraft version. Without Nix, install the JDK
 required by that version and use the bundled Gradle wrapper.
 
@@ -164,7 +164,7 @@ summarizes what each document covers.
 ├── LICENSE                    # MIT
 ├── README.md                  # English README
 ├── README_ja.md               # Japanese README
-├── common/                    # Version-independent design notes
+├── common/                    # Shared Java sources
 ├── docs/                      # User and developer documentation
 ├── gradle/debug-mods.gradle   # Development mod catalog, download and deobfuscation
 ├── scripts/render-test.sh     # Capture the HUD with Xvfb + llvmpipe

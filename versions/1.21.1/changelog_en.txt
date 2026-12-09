@@ -1,3 +1,10 @@
+InGameInfo XML 2.9.2.106, Release, 2026/12/09
+Common
+	1.Fix indexed HUD format specifiers such as %1$d.
+	2.Allow a HUD format argument to be reused with different conversions.
+	3.Fix supplementary Unicode characters in %c conversions.
+	4.Keep unclosed HUD expressions unchanged.
+
 InGameInfo XML 2.9.2.105, Release, 2026/11/08
 Common
 	1.Fix the pitch tag showing yaw, and fix wrong values in the daytime, dimension, localtemperature, speedy and several other tags.
