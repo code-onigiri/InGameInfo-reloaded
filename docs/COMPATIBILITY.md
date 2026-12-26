@@ -69,6 +69,11 @@
 - Config Screen は NeoForge の `IConfigScreenFactory` 拡張ポイントで開きます。
   Mods 画面の Config ボタンから同じ画面になります。
 
+### 26.4.1
+
+NeoForge 26.4.1.5-beta、リソースパック形式 104 を使用します。26.1.2 と同様、
+`replaceDebug` を有効にしても F3 の表示自体は消えず、HUD と同時に表示されます。
+
 ### 26.1.2 固有の設定差
 
 - 設定ファイルの場所・キー名・既定値は 1.21.1 と同じです。`defaultSeedInServer` は

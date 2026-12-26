@@ -17,6 +17,8 @@ export LIBGL_ALWAYS_SOFTWARE=1
 export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
 export GALLIUM_DRIVER=llvmpipe
 export __GLX_VENDOR_LIBRARY_NAME=mesa
+# SDL otherwise prefers the desktop Wayland session over Xvfb.
+export SDL_VIDEO_DRIVER=x11
 
 VERSION="${1:-1.20.1}"
 WORLD="${2:-RenderTest}"
@@ -37,7 +39,7 @@ fi
 
 for tool in xvfb-run xdotool import; do
     if ! command -v "$tool" >/dev/null 2>&1; then
-        echo "error: '$tool' is not on PATH. Run this inside a Nix dev shell (default / mc1201 / mc1211 / mc2612)." >&2
+        echo "error: '$tool' is not on PATH. Run this inside a Nix dev shell (default / mc1201 / mc1211 / mc2612 / mc2641)." >&2
         exit 1
     fi
 done
@@ -73,7 +75,8 @@ xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
         found=0
         for _ in $(seq 1 180); do
             sleep 2
-            if xdotool search --name "Minecraft" >/dev/null 2>&1; then
+            if xdotool search --onlyvisible --class minecraft >/dev/null 2>&1 ||
+               xdotool search --name "Minecraft" >/dev/null 2>&1; then
                 found=1
                 break
             fi
@@ -81,19 +84,19 @@ xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
                 break
             fi
         done
-        if [ "$found" = 1 ]; then
-            sleep "$4"
-            import -window root "$5" || true
-            echo "captured: $5"
-        else
+        if [ "$found" != 1 ]; then
             echo "Minecraft window did not appear; see $3" >&2
+            kill "$GPID" 2>/dev/null || true
+            exit 1
         fi
+        sleep "$4"
+        # Only close the client on our private X display, not other dev sessions.
+        status=0
+        xdotool getwindowfocus getwindowname | grep -qi minecraft &&
+            import -window root "$5" || status=1
+        xdotool getwindowfocus windowclose 2>/dev/null || true
         kill "$GPID" 2>/dev/null || true
-        sleep 3
-        pkill -f "quickPlaySingleplayer $2" 2>/dev/null || true
-        # The bracket keeps pkill from matching this wrapper shell itself.
-        pkill -f "net[.]neoforged[.]devlaunch[.]Main" 2>/dev/null || true
-        exit 0
+        exit "$status"
     ' _ "$GAME_DIR" "$WORLD" "$LOG" "$HUD_DELAY" "$SHOT" "$LOADER"
 
 if [ -f "$SHOT" ]; then

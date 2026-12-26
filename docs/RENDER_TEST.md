@@ -184,7 +184,7 @@ this world?` に `I know what I'm doing!`、続く `Upgrading World Completed` �
 アセットのダウンロードが止まる場合は、PrismLauncher などのキャッシュを
 `/tmp/gradle-home/caches/neoformruntime/assets/objects/` へコピーすると再開できます。
 
-スクリプトはクライアントを起動したあと `xdotool search --name "Minecraft"` で
+スクリプトはクライアントを起動したあと `xdotool` でクラス名またはタイトルから Minecraft の
 ウィンドウを探し、見つかったら待ってから `import -window root` で撮ります。撮影の
 直前に `LIBGL_ALWAYS_SOFTWARE=1`、`GALLIUM_DRIVER=llvmpipe`、
 `MESA_LOADER_DRIVER_OVERRIDE=llvmpipe`、`__GLX_VENDOR_LIBRARY_NAME=mesa` を

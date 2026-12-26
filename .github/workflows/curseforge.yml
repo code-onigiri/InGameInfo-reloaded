@@ -1,0 +1,73 @@
+name: CurseForge
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch: # Build and preview only. Never uploads to CurseForge.
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: '1.20.1'
+            loader: Forge
+          - minecraft: '1.21.1'
+            loader: NeoForge
+          - minecraft: '26.1.2'
+            loader: NeoForge
+          - minecraft: '26.4.1'
+            loader: NeoForge
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ingameinfo-${{ matrix.minecraft }}
+
+      - name: Prepare CurseForge file and release notes
+        shell: bash
+        env:
+          MC: ${{ matrix.minecraft }}
+          LOADER: ${{ matrix.loader }}
+        run: |
+          jars=(ingameinforeloaded-*.jar)
+          [[ ${#jars[@]} == 1 && -s ${jars[0]} ]]
+          base=${jars[0]%.jar}
+          file="$base-mc$MC-${LOADER,,}.jar"
+          mv "${jars[0]}" "$file"
+          echo "file=$file" >> "$GITHUB_ENV"
+          jq -e --arg mc "$MC" --arg loader "$LOADER" --arg version "${base#ingameinforeloaded-}" '
+            (.release // {tag_name: $version}) as $r |
+            $r.tag_name as $tag |
+            {
+              gameVersionNames: [$mc, $loader, "Client"],
+              changelog: (if ($r.body | length) > 0 then $r.body else $r.tag_name end),
+              changelogType: "markdown",
+              releaseType: (if $tag | contains("-alpha") then "alpha"
+                            elif $r.prerelease or ($tag | contains("-beta")) then "beta"
+                            else "release" end)
+            }
+          ' "$GITHUB_EVENT_PATH" > metadata.json
+          echo "$file"
+          jq 'del(.changelog)' metadata.json
+
+      - name: Upload to CurseForge
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          CF_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          : "${CF_TOKEN:?Set CURSEFORGE_TOKEN in repository secrets}"
+          curl --fail-with-body --silent --show-error \
+            -H "X-Api-Token: $CF_TOKEN" \
+            -F 'metadata=<metadata.json;type=application/json' -F "file=@$file" \
+            https://minecraft.curseforge.com/api/projects/1762892/upload-file |
+            jq -e '.id // error("No CurseForge file ID returned")'

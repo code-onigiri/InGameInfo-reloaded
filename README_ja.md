@@ -4,7 +4,7 @@
 
 [InGameInfoXML](https://github.com/Lunatrius/InGame-Info-XML) の Forge / NeoForge 移植です。
 1.12.2 の HUD 定義（XML / JSON / TXT）をできるだけそのまま使い、Minecraft 1.20.1 /
-1.21.1 / 26.1.2 で表示できます。メンテナンスは code-onigiri が行っています。
+1.21.1 / 26.1.2 / 26.4.1 で表示できます。メンテナンスは code-onigiri が行っています。
 
 ![既定の HUD](docs/render/hud-1.20.1.png)
 
@@ -24,6 +24,7 @@
 | 1.20.1 | Forge 47.4.28 | 17 | ビルド・HUD / GUI 描画確認済み |
 | 1.21.1 | NeoForge 21.1.264 | 21 | ビルド・HUD / GUI 描画確認済み |
 | 26.1.2 | NeoForge 26.1.2.122 | 25 | ビルド・HUD / GUI 描画確認済み |
+| 26.4.1 | NeoForge 26.4.1.5-beta | 25 | ローダーはベータ版 |
 
 ## ビルドと導入
 
@@ -33,6 +34,7 @@ Nix（flake 有効）を使うと、JDK・Gradle 用 Java・GUI 実行用のラ�
 nix develop .#mc1201 -c bash -c 'cd versions/1.20.1 && ./gradlew build'
 nix develop .#mc1211 -c bash -c 'cd versions/1.21.1 && ./gradlew build'
 nix develop .#mc2612 -c bash -c 'cd versions/26.1.2 && ./gradlew build'
+nix develop .#mc2641 -c bash -c 'cd versions/26.4.1 && ./gradlew build'
 ```
 
 成果物は `versions/<version>/build/libs/ingameinforeloaded-2.9.2.106.jar` です。対応する
@@ -161,7 +163,8 @@ XML の本文で `<` を書くときは `&lt;` にしてください。詳細は
 └── versions/
     ├── 1.20.1/                # Forge 1.20.1
     ├── 1.21.1/                # NeoForge 1.21.1
-    └── 26.1.2/                # NeoForge 26.1.2
+    ├── 26.1.2/                # NeoForge 26.1.2
+    └── 26.4.1/                # NeoForge 26.4.1
 ```
 
 バージョンごとに Gradle プロジェクトを分けています。開発クライアントは

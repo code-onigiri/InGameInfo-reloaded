@@ -11,10 +11,11 @@ Gradle プラグイン・Mappings・Java・ローダー API が違うため、1 
 | `1.20.1/` | 1.20.1 | Forge 47.4.28 | 17 | 実装・ビルド・描画テスト済み |
 | `1.21.1/` | 1.21.1 | NeoForge 21.1.264 | 21 | 実装・ビルド・描画テスト済み |
 | `26.1.2/` | 26.1.2 | NeoForge 26.1.2.122 | 25 | 実装・ビルド・描画テスト済み |
+| `26.4.1/` | 26.4.1 | NeoForge 26.4.1.5-beta | 25 | ローダーはベータ版 |
 
 1.20.1 / 1.21.1 / 26.1.2 のすべてで、ビルドと HUD / GUI / エディタ / 計算式
 （`{{ ... }}`）の描画まで確認済みです。flake シェルは `mc1201`（JDK 17）、
-`mc1211`（JDK 21）、`mc2612`（JDK 25）の 3 つを用意しています。
+`mc1211`（JDK 21）、`mc2612` / `mc2641`（JDK 25）の 4 つを用意しています。
 
 ## 各バージョンの構成
 
@@ -60,6 +61,7 @@ versions/<version>/
 nix develop .#mc1201 -c bash -c 'cd versions/1.20.1 && ./gradlew build'
 nix develop .#mc1211 -c bash -c 'cd versions/1.21.1 && ./gradlew build'
 nix develop .#mc2612 -c bash -c 'cd versions/26.1.2 && ./gradlew build'
+nix develop .#mc2641 -c bash -c 'cd versions/26.4.1 && ./gradlew build'
 ```
 
 成果物は `versions/<version>/build/libs/ingameinforeloaded-2.9.2.106.jar` です。1.20.1 は
@@ -72,6 +74,7 @@ Forge 47.4.28、1.21.1 は NeoForge 21.1.264、26.1.2 は NeoForge 26.1.2.122 �
 nix develop .#mc1201 -c bash -c 'cd versions/1.20.1 && ./gradlew runClient'
 nix develop .#mc1211 -c bash -c 'cd versions/1.21.1 && ./gradlew runClient'
 nix develop .#mc2612 -c bash -c 'cd versions/26.1.2 && ./gradlew runClient'
+nix develop .#mc2641 -c bash -c 'cd versions/26.4.1 && ./gradlew runClient'
 ```
 
 1.21.1 / 26.1.2 の ModDevGradle は Gradle の `--args` を受け付けません。ヘッドレスで

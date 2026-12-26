@@ -5,6 +5,7 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 jobs:
   build:
@@ -20,6 +21,8 @@ jobs:
             java: "21"
           - version: "26.1.2"
             java: "25"
+          - version: "26.4.1"
+            java: "25"
     steps:
       - uses: actions/checkout@v4
 
@@ -32,6 +35,18 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Check release version before publishing any files
+        if: github.event_name == 'release'
+        working-directory: versions/${{ matrix.version }}
+        shell: bash
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          tag=${GITHUB_REF_NAME#v}
+          if [[ -z $version || ( $tag != "$version" && $tag != "$version"-alpha* && $tag != "$version"-beta* ) ]]; then
+            echo "::error::Release tag $GITHUB_REF_NAME does not match mod_version=$version"
+            exit 1
+          fi
+
       - name: Build
         working-directory: versions/${{ matrix.version }}
         run: ./gradlew build --stacktrace
@@ -41,4 +56,4 @@ jobs:
         with:
           name: ingameinfo-${{ matrix.version }}
           path: versions/${{ matrix.version }}/build/libs/*.jar
-          if-no-files-found: warn
+          if-no-files-found: error

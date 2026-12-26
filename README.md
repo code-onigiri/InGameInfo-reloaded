@@ -4,7 +4,7 @@
 
 A Forge / NeoForge port of [InGameInfoXML](https://github.com/Lunatrius/InGame-Info-XML).
 It reuses the 1.12.2 HUD definitions (XML / JSON / TXT) as far as possible and renders
-them on Minecraft 1.20.1, 1.21.1 and 26.1.2.
+them on Minecraft 1.20.1, 1.21.1, 26.1.2 and 26.4.1.
 
 Maintained by [code-onigiri](https://github.com/code-onigiri).
 
@@ -26,6 +26,7 @@ Maintained by [code-onigiri](https://github.com/code-onigiri).
 | 1.20.1 | Forge 47.4.28 | 17 | Build and HUD / GUI rendering verified |
 | 1.21.1 | NeoForge 21.1.264 | 21 | Build and HUD / GUI rendering verified |
 | 26.1.2 | NeoForge 26.1.2.122 | 25 | Build and HUD / GUI rendering verified |
+| 26.4.1 | NeoForge 26.4.1.5-beta | 25 | Beta loader |
 
 ## Building and installation
 
@@ -36,6 +37,7 @@ Gradle and the libraries needed to run the GUI.
 nix develop .#mc1201 -c bash -c 'cd versions/1.20.1 && ./gradlew build'
 nix develop .#mc1211 -c bash -c 'cd versions/1.21.1 && ./gradlew build'
 nix develop .#mc2612 -c bash -c 'cd versions/26.1.2 && ./gradlew build'
+nix develop .#mc2641 -c bash -c 'cd versions/26.4.1 && ./gradlew build'
 ```
 
 The jar is written to `versions/<version>/build/libs/ingameinforeloaded-2.9.2.106.jar`. Put it
@@ -171,7 +173,8 @@ summarizes what each document covers.
 └── versions/
     ├── 1.20.1/                # Forge 1.20.1
     ├── 1.21.1/                # NeoForge 1.21.1
-    └── 26.1.2/                # NeoForge 26.1.2
+    ├── 26.1.2/                # NeoForge 26.1.2
+    └── 26.4.1/                # NeoForge 26.4.1
 ```
 
 Each version is a separate Gradle project. Start the development client with
