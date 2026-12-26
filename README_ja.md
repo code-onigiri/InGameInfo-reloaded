@@ -37,7 +37,7 @@ nix develop .#mc2612 -c bash -c 'cd versions/26.1.2 && ./gradlew build'
 nix develop .#mc2641 -c bash -c 'cd versions/26.4.1 && ./gradlew build'
 ```
 
-成果物は `versions/<version>/build/libs/ingameinforeloaded-2.9.2.106.jar` です。対応する
+成果物は `versions/<version>/build/libs/ingameinforeloaded-2.9.2.107.jar` です。対応する
 Minecraft の `mods/` ディレクトリへ入れます。Nix を使わない場合は、各バージョンに
 合った JDK と同梱の Gradle wrapper を用意してください。
 

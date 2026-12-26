@@ -1,3 +1,8 @@
+InGameInfo XML 2.9.2.107, Release, 2026/12/26
+Minecraft 26.4.1
+	1.Add support for NeoForge 26.4.1.5-beta (Java 25).
+	2.Report invalid HUD file names instead of reloading the previous file.
+
 InGameInfo XML 2.9.2.106, Release, 2026/12/09
 Common
 	1.Fix indexed HUD format specifiers such as %1$d.

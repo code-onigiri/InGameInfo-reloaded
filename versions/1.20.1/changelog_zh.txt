@@ -1,3 +1,8 @@
+InGameInfo XML 2.9.2.107，Release，2026/12/26
+Minecraft 26.4.1
+	1.新增对 NeoForge 26.4.1.5-beta（Java 25）的支持。
+	2.HUD 文件名无效时报告错误，不再重新加载上一个文件。
+
 InGameInfo XML 2.9.2.106，Release，2026/12/09
 通用
 	1.修复 %1$d 等带参数编号的 HUD 格式说明符。
