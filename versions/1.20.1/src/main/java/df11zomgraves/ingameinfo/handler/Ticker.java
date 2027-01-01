@@ -157,8 +157,8 @@ public class Ticker {
 			} catch (Exception e) {
 				InGameInfoXML.seed = ConfigurationHandler.seed;
 			}
-		if (!enabled || this.client.options == null)
-			Tag.releaseResources();
+		// Frames within a client tick share nearby-player and effect snapshots.
+		Tag.releaseResources();
 		Ae2Integration.clientTick();
 	}
 

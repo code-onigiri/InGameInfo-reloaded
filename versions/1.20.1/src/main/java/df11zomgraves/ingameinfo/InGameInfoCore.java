@@ -1,7 +1,6 @@
 package df11zomgraves.ingameinfo;
 
 import df11zomgraves.ingameinfo.gui.overlay.Info;
-import df11zomgraves.ingameinfo.gui.overlay.InfoText;
 import df11zomgraves.ingameinfo.handler.ConfigurationHandler;
 import df11zomgraves.ingameinfo.parser.IParser;
 import df11zomgraves.ingameinfo.parser.json.JsonParser;
@@ -16,12 +15,8 @@ import df11zomgraves.ingameinfo.reference.Alignment;
 import df11zomgraves.ingameinfo.reference.Names;
 import df11zomgraves.ingameinfo.tag.Tag;
 import df11zomgraves.ingameinfo.value.Value;
-import df11zomgraves.ingameinfo.value.ValueComplex;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -36,14 +31,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import com.mojang.blaze3d.platform.Window;
 
 public class InGameInfoCore {
-	private static final Pattern PATTERN = Pattern.compile("\\{ICON\\|( *)\\}", Pattern.CASE_INSENSITIVE);
-	private static final Matcher MATCHER = PATTERN.matcher("");
 	public static final InGameInfoCore INSTANCE = new InGameInfoCore();
 
 	private IParser parser;
@@ -53,13 +42,12 @@ public class InGameInfoCore {
 	private File configFile = null;
 	private boolean usingBundledDefault = false;
 	private final Map<Alignment, List<List<Value>>> format = new HashMap<Alignment, List<List<Value>>>();
-	private final List<Info> info = new ArrayList<Info>();
-	private final List<Info> infoItemQueue = new ArrayList<Info>();
+	private final HudLayout hud = new HudLayout();
 	private volatile boolean reloadRequested = false;
 
 	private InGameInfoCore() {
-		Tag.setInfo(this.infoItemQueue);
-		Value.setInfo(this.infoItemQueue);
+		Tag.setInfo(this.hud.icons);
+		Value.setInfo(this.hud.icons);
 	}
 
 	public boolean setConfigDirectory(final File directory) {
@@ -146,82 +134,14 @@ public class InGameInfoCore {
 	}
 
 	public void onTickClient() {
-		final ClientLevel world = this.minecraft.level;
-		if (world == null)
-			return;
-		Tag.setWorld(world);
-
-		final LocalPlayer player = this.minecraft.player;
-		if (player == null)
-			return;
-		Tag.setPlayer(player);
-		
-		Window window = this.minecraft.getWindow();
-		final int scaledWidth = (int) (window.getGuiScaledWidth() / ConfigurationHandler.scale);
-		final int scaledHeight = (int) (window.getGuiScaledHeight() / ConfigurationHandler.scale);
-		this.info.clear();
-		int x, y;
-		for (final Alignment alignment : Alignment.values()) {
-			final List<List<Value>> lines = this.format.get(alignment);
-
-			if (lines == null)
-				continue;
-
-			final Font fontRenderer = this.minecraft.font;
-			final List<Info> queue = new ArrayList<Info>();
-
-			for (final List<Value> line : lines) {
-				StringBuilder str = new StringBuilder();
-
-				this.infoItemQueue.clear();
-				
-				String s;
-				for (final Value value : line) {
-					s = getValue(value);
-					str.append(s);
-				}
-				
-				if (str.length() > 0) {
-					final String processed = str.toString().replaceAll("\\{ICON\\|( *)\\}", "$1");
-
-					x = alignment.getX(scaledWidth, fontRenderer.width(processed));
-					final InfoText text = new InfoText(fontRenderer, processed, x, 0);
-					
-					if (this.infoItemQueue.size() > 0) {
-						MATCHER.reset(str.toString());
-
-						for (int i = 0; i < this.infoItemQueue.size() && MATCHER.find(); i++) {
-							final Info item = this.infoItemQueue.get(i);
-							item.x = fontRenderer.width(str.substring(0, MATCHER.start()));
-							text.children.add(item);
-
-							str = new StringBuilder(
-									str.toString().replaceFirst(Pattern.quote(MATCHER.group(0)), MATCHER.group(1)));
-							MATCHER.reset(str.toString());
-						}
-					}
-					queue.add(text);
-				}
-			}
-
-			y = alignment.getY(scaledHeight, queue.size() * (fontRenderer.lineHeight + 1));
-			for (final Info item : queue) {
-				item.y = y;
-				y += fontRenderer.lineHeight + 1;
-			}
-
-			this.info.addAll(queue);
-		}
-
-		Tag.releaseResources();
-		ValueComplex.ValueFile.tick();
+		this.hud.update(this.minecraft, this.format);
 	}
 
 	public void onTickRender(GuiGraphics guiGraphics) {
 		final float scale = ConfigurationHandler.scale == null ? 1.0f : ConfigurationHandler.scale.floatValue();
 		guiGraphics.pose().pushPose();
 		guiGraphics.pose().scale(scale, scale, 1.0f);
-		for (final Info info : this.info) {
+		for (final Info info : this.hud.lines) {
 			info.draw(guiGraphics);
 		}
 		guiGraphics.pose().popPose();
@@ -264,8 +184,8 @@ public class InGameInfoCore {
 			if (this.parser.load(inputStream) && this.parser.parse(newFormat)) {
 				this.format.clear();
 				this.format.putAll(newFormat);
-				this.info.clear();
-				this.infoItemQueue.clear();
+				this.hud.lines.clear();
+				this.hud.icons.clear();
 				InGameInfoXML.existMSPT = false;
 				return true;
 			}
@@ -385,16 +305,4 @@ public class InGameInfoCore {
 		return inputStream;
 	}
 
-	private String getValue(final Value value) {
-		try {
-			if (value.isValidSize()) {
-				return value.getReplacedValue();
-			}
-		} catch (final Exception e) {
-			InGameInfoXML.logger.debug("Failed to get value!", e);
-			return "null";
-		}
-
-		return "";
-	}
 }

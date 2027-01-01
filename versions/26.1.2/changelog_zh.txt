@@ -1,3 +1,9 @@
+InGameInfo XML 2.9.2.108，Release，2027/01/01
+通用
+	1.减少处理含多个图标的 HUD 行时的耗时和临时内存分配。
+	2.新增 AE2 存储元件的剩余字节数和可用类型数。未使用网络标签时不再请求网络数据。
+	3.新增主手 Mekanism 物品的储能、容量（焦耳）和电量百分比。
+
 InGameInfo XML 2.9.2.107，Release，2026/12/26
 Minecraft 26.4.1
 	1.新增对 NeoForge 26.4.1.5-beta（Java 25）的支持。

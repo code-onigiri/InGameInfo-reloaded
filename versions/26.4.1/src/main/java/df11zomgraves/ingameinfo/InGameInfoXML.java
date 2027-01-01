@@ -48,6 +48,10 @@ public class InGameInfoXML {
 		modEventBus.addListener(this::clientSetup);
 	}
 
+	public static boolean isModLoaded(final String modId) {
+		return ModList.get() != null && ModList.get().isLoaded(modId);
+	}
+
 	private void clientSetup(final FMLClientSetupEvent event) {
 		if (ModList.get().getModFileById("chloride") != null)
 			logger.warn("Chloride installed. may cause FPS do not display. use Xenon instead.");

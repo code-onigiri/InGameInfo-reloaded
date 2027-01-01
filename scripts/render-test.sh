@@ -27,7 +27,7 @@ GAME_DIR="$ROOT/versions/$VERSION"
 OUT_DIR="$ROOT/docs/render"
 LOG="$GAME_DIR/build/render-test.log"
 SHOT="${SHOT:-$OUT_DIR/hud-$VERSION.png}"
-HUD_DELAY="${HUD_DELAY:-35}"
+HUD_DELAY="${HUD_DELAY:-6}"
 
 # Forge and NeoForge need different ways to pass quick-play arguments to the
 # client. ModDevGradle ignores Gradle --args and needs a run property instead.
@@ -75,8 +75,8 @@ xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
         found=0
         for _ in $(seq 1 180); do
             sleep 2
-            if xdotool search --onlyvisible --class minecraft >/dev/null 2>&1 ||
-               xdotool search --name "Minecraft" >/dev/null 2>&1; then
+            # The window also exists during loading and on mod error screens.
+            if grep -q "logged in with entity id" "$3"; then
                 found=1
                 break
             fi
@@ -85,7 +85,7 @@ xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
             fi
         done
         if [ "$found" != 1 ]; then
-            echo "Minecraft window did not appear; see $3" >&2
+            echo "Player did not enter the test world; see $3" >&2
             kill "$GPID" 2>/dev/null || true
             exit 1
         fi

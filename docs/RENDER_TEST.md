@@ -152,7 +152,7 @@ GRADLE_USER_HOME=/tmp/gradle-home \
 
 - 出力: `docs/render/hud-<version>.png`
 - ログ: `versions/<version>/build/render-test.log`
-- 待ち時間: 既定 35 秒。`HUD_DELAY=60` のように延ばせる
+- 待ち時間: ワールドへのログインをログで検出してから既定 6 秒。描画が遅い場合は `HUD_DELAY=15` のように延ばせる
 - 画面: 1280x720x24、GLX 有効、llvmpipe（ソフトウェア GL）
 - 出力先: `SHOT=/tmp/check.png` のように環境変数で変更できる
 
@@ -605,9 +605,10 @@ magick docs/render/hud-1.20.1.png -format %c histogram:info:- | sort -nr | head 
 
 ### Mekanism / Cobblemon / Tinkers' Construct
 
-ここで使う MOD の jar はリポジトリに含めません。初回の `downloadDebugMods` が
-CurseForge Maven から `versions/<version>/libs/debug-mods/` へ取得し、
-`build.gradle` の `ext.debugMods` を true にした MOD だけが `run/mods` に入ります。
+ここで使う MOD の jar はリポジトリに含めません。選択した MOD と依存だけを
+`versions/<version>/libs/debug-mods/` に取得し、`run/mods` に同期します。
+`ORG_GRADLE_PROJECT_igiDebugMods=ae2,mekanism` を指定すれば、描画テストでも
+`build.gradle` を編集せずに連携を確認できます。
 依存 MOD の自動解決や On/Off の仕組みは [DEBUG_MODS.md](DEBUG_MODS.md) を参照して
 ください。
 

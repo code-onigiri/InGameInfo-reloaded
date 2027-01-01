@@ -1,26 +1,22 @@
 # common
 
-`src/main/java/` には、Minecraft のバージョンに依存しない共有ソースを置きます。
-現在は HUD の計算式を評価する `Expression` を共有しています。各バージョンの
-独立した Gradle プロジェクトがこのディレクトリをコンパイルします。
+各版の独立した Gradle プロジェクトが `gradle/common.gradle` を通じて次を取り込みます。
+Java は最も古い対象版に合わせて Java 17 で書きます。
+
+- `src/main/java/`：HUD の行とアイコンの配置、式とタグの評価、XML / JSON / TXT の
+  読み書き、連携 SPI、各版で同じ API を使える MOD 連携
+- `src/main/resources/`：既定の HUD と各言語の翻訳
+- `src/test/java/`：`./gradlew checkExpressions` で動く HUD 回帰チェック
 
 Forge / NeoForge の API、Mappings、レジストリ API、描画 API はバージョンごとに
 異なるため、実際に複数バージョンで同じソースを使える部分だけを抽出します。
 
-## 将来ここへ置く候補
-
-- XML / JSON / TXT パーサーとプリンターのうち、バージョン非依存な部分
-- `Value` / `Operation` の評価ロジックとタグ名の定数
-- MOD 連携 SPI のインターフェース（`InGameInfoPlugin`）
-- 表示定義のデータモデル（`Map<Alignment, List<List<Value>>>` 相当）
-- バージョン非依存のユーティリティ（色コード、数値丸め、文字列分割）
-
 ## ここへ置かないもの
 
-- `Minecraft` / `ClientLevel` / `Player` を直接参照するタグ実装
+- `Minecraft` / `ClientLevel` / `Player` の版ごとに異なる API を使うタグ実装
 - `GuiGraphics` や `RenderSystem` を使う描画コード
 - `ResourceLocation` やレジストリ API に依存する処理
-- `mods.toml` / `neoforge.mods.toml`、Gradle スクリプト、言語ファイル
+- `mods.toml` / `neoforge.mods.toml` と `pack.mcmeta`
 
 これらは `versions/<version>/` に置きます。
 
@@ -28,7 +24,7 @@ Forge / NeoForge の API、Mappings、レジストリ API、描画 API はバー
 
 1. 対象バージョンで同一のソースが使えることを確認する。
 2. 対象ファイルを `common/src/main/java/` へ移し、各バージョンのコピーを削除する。
-3. 対象バージョンでコンパイルを確認する。
+3. ルートから `scripts/check-versions.sh` で全版を検証する。
 
 パッケージ名は `df11zomgraves.ingameinfo` を維持し、SPI の完全修飾名を変えないで
 ください。他 MOD の `META-INF/services` が壊れます。

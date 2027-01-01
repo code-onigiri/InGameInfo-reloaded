@@ -26,23 +26,17 @@ versions/<version>/
 ├── settings.gradle
 ├── gradle/wrapper/
 ├── src/main/java/df11zomgraves/ingameinfo/
-│   ├── api/            # MOD 連携 SPI
 │   ├── client/         # 設定 GUI・タグ一覧 GUI
 │   ├── command/        # /igi コマンド
 │   ├── gui/overlay/    # HUD の描画要素
 │   ├── handler/        # 設定・イベント・キー
 │   ├── integration/    # MOD 連携の実装（リフレクションのみで参照）
 │   ├── network/        # サーバーへの値リクエスト
-│   ├── parser/         # XML / JSON / TXT
-│   ├── printer/        # XML / JSON / TXT 出力
-│   ├── reference/      # 定数（名前・キー）
 │   ├── tag/            # タグ実装
 │   ├── util/
 │   └── value/          # 値・書式（Value など）
 └── src/main/resources/
-    ├── META-INF/mods.toml          # NeoForge 版は neoforge.mods.toml
-    ├── META-INF/services/
-    └── assets/ingameinfo/lang/
+    └── META-INF/mods.toml          # NeoForge 版は neoforge.mods.toml
 ```
 
 1.20.1 は `META-INF/mods.toml`、1.21.1 / 26.1.2 は `META-INF/neoforge.mods.toml` を
@@ -64,7 +58,7 @@ nix develop .#mc2612 -c bash -c 'cd versions/26.1.2 && ./gradlew build'
 nix develop .#mc2641 -c bash -c 'cd versions/26.4.1 && ./gradlew build'
 ```
 
-成果物は `versions/<version>/build/libs/ingameinforeloaded-2.9.2.107.jar` です。1.20.1 は
+成果物は `versions/<version>/build/libs/ingameinforeloaded-2.9.2.108.jar` です。1.20.1 は
 Forge 47.4.28、1.21.1 は NeoForge 21.1.264、26.1.2 は NeoForge 26.1.2.122 の
 クライアントに入れて使います。クライアント専用のため、dedicated server では Forge が
 読み込みをスキップし、NeoForge もクライアント GUI を読み込みません。開発用クライアントは
@@ -131,6 +125,12 @@ Nix を使わない場合は JDK 17 / 21 / 25 のいずれかと、1.20.1 / 1.21
 [docs/DEBUG_MODS.md](../docs/DEBUG_MODS.md) を参照してください。
 
 ## テスト
+
+`scripts/check-versions.sh` は各版の wrapper を検出し、対応する Nix シェルで `check` を実行します。
+対象を限定する例は `scripts/check-versions.sh 1.21.1 26.4.1`。各版のディレクトリで
+`./gradlew checkExpressions` を実行すると HUD の回帰チェックだけを実行できます。
+新しい版も `gradle/common.gradle`（NeoForge は `gradle/neoforge.gradle` 経由）を適用し、
+`.github/workflows/build.yml` のマトリックスに追加してください。
 
 描画テストの手順は [docs/RENDER_TEST.md](../docs/RENDER_TEST.md) にあります。各
 バージョンで `hud-<version>.png` を撮り、比較します。

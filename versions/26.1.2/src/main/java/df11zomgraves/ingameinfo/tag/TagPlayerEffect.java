@@ -11,7 +11,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 
-import java.util.Collection;
 
 public abstract class TagPlayerEffect extends Tag {
 	// TODO: this shouldn't be hardcoded...
@@ -19,7 +18,6 @@ public abstract class TagPlayerEffect extends Tag {
 
 	protected static MobEffectInstance[] potionEffects = null;
 	private static LocalPlayer potionEffectsPlayer = null;
-	private static long lastPotionEffectsUpdate = 0L;
 	protected final int index;
 
 	public TagPlayerEffect(final int index) {
@@ -65,20 +63,10 @@ public abstract class TagPlayerEffect extends Tag {
 			return;
 		}
 
-		final long now = System.currentTimeMillis();
-		if (potionEffects != null && player == potionEffectsPlayer && now - lastPotionEffectsUpdate < 1000L) {
-			return;
+		if (potionEffects == null || player != potionEffectsPlayer) {
+			potionEffects = player.getActiveEffects().toArray(MobEffectInstance[]::new);
+			potionEffectsPlayer = player;
 		}
-
-		final Collection<MobEffectInstance> potionEffectCollection = player.getActiveEffects();
-		potionEffects = new MobEffectInstance[potionEffectCollection.size()];
-		int index = 0;
-
-		for (final MobEffectInstance potionEffect : potionEffectCollection) {
-			potionEffects[index++] = potionEffect;
-		}
-		potionEffectsPlayer = player;
-		lastPotionEffectsUpdate = now;
 	}
 
 	public static class Effect extends TagPlayerEffect {
@@ -182,8 +170,7 @@ public abstract class TagPlayerEffect extends Tag {
 
 		@Override
 		public String getValue() {
-			updatePotionEffects();
-			return String.valueOf(potionEffects.length);
+			return player == null ? "0" : String.valueOf(player.getActiveEffects().size());
 		}
 	}
 
@@ -201,5 +188,6 @@ public abstract class TagPlayerEffect extends Tag {
 
 	public static void releaseResources() {
 		potionEffects = null;
+		potionEffectsPlayer = null;
 	}
 }

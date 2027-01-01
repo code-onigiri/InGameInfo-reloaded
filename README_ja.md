@@ -37,7 +37,7 @@ nix develop .#mc2612 -c bash -c 'cd versions/26.1.2 && ./gradlew build'
 nix develop .#mc2641 -c bash -c 'cd versions/26.4.1 && ./gradlew build'
 ```
 
-成果物は `versions/<version>/build/libs/ingameinforeloaded-2.9.2.107.jar` です。対応する
+成果物は `versions/<version>/build/libs/ingameinforeloaded-2.9.2.108.jar` です。対応する
 Minecraft の `mods/` ディレクトリへ入れます。Nix を使わない場合は、各バージョンに
 合った JDK と同梱の Gradle wrapper を用意してください。
 
@@ -127,7 +127,7 @@ XML の本文で `<` を書くときは `&lt;` にしてください。詳細は
 | 世界・その他 | Serene Seasons、Cobblemon | すべて |
 | 世界・その他 | Tinkers' Construct | 1.20.1 |
 
-「すべて」は 1.20.1 / 1.21.1 / 26.1.2 のすべてでタグを登録する意味です。実際に値まで
+「すべて」は 1.20.1 / 1.21.1 / 26.1.2 / 26.4.1 でタグ登録に対応する意味です。実際に値まで
 確認した範囲は [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) にまとめています。
 
 クロスヘア先のブロックを第一候補にするタグは、末尾に `over` を付けます
@@ -172,9 +172,13 @@ XML の本文で `<` を書くときは `&lt;` にしてください。詳細は
 を使うため、クライアントはハードウェア描画で動きます。Mesa の llvmpipe を強制する
 のは `scripts/render-test.sh` だけです。
 
+`scripts/check-versions.sh` で全版のコンパイルと HUD 回帰チェックを実行できます（Nix）。
+`scripts/check-versions.sh 1.20.1 1.21.1` のように対象を絞れます。
+
 ### 開発用 MOD
 
-テスト用 MOD は初回に CurseForge Maven から取得します。`build.gradle` の
+`./gradlew runClient -PigiDebugMods=ae2,mekanism` ならファイル編集なしで選択できます。
+初回に選択した MOD と依存だけを CurseForge Maven から取得します。`build.gradle` の
 `ext.debugMods` を true にすると、その MOD を入れた状態で起動できます。
 
 ```groovy

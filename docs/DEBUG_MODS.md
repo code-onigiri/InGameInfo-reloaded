@@ -10,8 +10,10 @@ CurseForge Maven から取得し、リポジトリには含めません。`ext.d
 
 ## 使い方
 
-有効化する MOD は、バージョンごとの `build.gradle` にある `ext.debugMods` の
-true/false で切り替えます。コマンドライン引数は使いません。
+一時的に選ぶ場合は `./gradlew runClient -PigiDebugMods=ae2,mekanism` のように別名を
+カンマ区切りで渡します。`listDebugMods` と `syncDebugMods` にも同じ指定が使えます。
+空の `-PigiDebugMods=` は全て無効、指定しない場合は各版の `build.gradle` にある
+`ext.debugMods` を使います。
 
 ```groovy
 // versions/1.20.1/build.gradle
@@ -40,9 +42,9 @@ cd versions/1.20.1
 ./gradlew syncDebugMods
 ```
 
-`runClient` と `runServer` は起動前に `syncDebugMods` を実行します。初回は
-`downloadDebugMods` がカタログ内の全 jar を取得するため、Cobblemon など大きな
-MOD を含めると時間がかかります。2 回目以降は Gradle のキャッシュを使います。
+`runClient` と `runServer` は起動前に `syncDebugMods` を実行し、選んだ MOD とその依存だけを
+取得します。全て無効なら MOD のダウンロードはありません。全 jar を事前取得したい場合のみ
+`downloadDebugMods` を実行してください。26.4.1 にはまだカタログがありません。
 
 `ext.debugMods` を省略した場合や全項目が false の場合は、前回の選択だけが外れます。
 MOD を増やすときは `gradle/debug-mods.gradle` のカタログに別名と座標を追加し、
@@ -94,10 +96,8 @@ versions/26.1.2/libs/debug-mods/
   `ext.igiForgeDeobf = true` を設定しています。
 - **1.21.1 / 26.1.2 / NeoForge**: 本番 jar が公式名を使うため、そのままコピーします。
 
-Forge の `fg.deobf` は CurseMaven の座標を直接解決できません。`downloadDebugMods`
-が先に `libs/debug-mods` へ jar を置き、そのローカル jar を
-`igiDebug:<artifact>:<fileId>` として deobf します。このため `syncDebugMods` は
-必ず `downloadDebugMods` に依存します。
+Forge では `libs/debug-mods` にある jar はローカルで変換し、未取得のものだけ
+CurseMaven から取得します。変換後の jar は ForgeGradle が提供します。
 
 Tinkers' Construct / Mantle の jar には Mixin 設定も refmap も含まれていません
 （`unzip -l` で確認）。追加の Mixin 設定ファイルを書く必要はなく、開発実行で問題に

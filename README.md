@@ -40,7 +40,7 @@ nix develop .#mc2612 -c bash -c 'cd versions/26.1.2 && ./gradlew build'
 nix develop .#mc2641 -c bash -c 'cd versions/26.4.1 && ./gradlew build'
 ```
 
-The jar is written to `versions/<version>/build/libs/ingameinforeloaded-2.9.2.107.jar`. Put it
+The jar is written to `versions/<version>/build/libs/ingameinforeloaded-2.9.2.108.jar`. Put it
 in the `mods/` directory of the matching Minecraft version. Without Nix, install the JDK
 required by that version and use the bundled Gradle wrapper.
 
@@ -134,7 +134,7 @@ registered, so other HUD lines are unaffected. There are no compile-time depende
 | World / misc | Serene Seasons, Cobblemon | All |
 | World / misc | Tinkers' Construct | 1.20.1 |
 
-"All" means that tags are registered on 1.20.1, 1.21.1 and 26.1.2. The range of values
+"All" means tag registration is supported on 1.20.1, 1.21.1, 26.1.2 and 26.4.1. The range of values
 actually verified is summarized in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 Tags whose primary source is the block under the crosshair use an `over` suffix
@@ -182,9 +182,13 @@ Each version is a separate Gradle project. Start the development client with
 enabled, so the client runs on hardware. Only `scripts/render-test.sh` forces Mesa's
 llvmpipe for reproducible headless captures.
 
+Run `scripts/check-versions.sh` with Nix to compile and check the HUD on all versions,
+or pass a subset, e.g. `scripts/check-versions.sh 1.20.1 1.21.1`.
+
 ### Development mods
 
-Test mods are fetched from CurseForge Maven on the first run. Set the matching entry in
+Use `./gradlew runClient -PigiDebugMods=ae2,mekanism` for a one-off selection. Only selected
+mods and their dependencies are fetched from CurseForge Maven. Alternatively, set the matching entry in
 `ext.debugMods` to true to launch with that mod installed.
 
 ```groovy

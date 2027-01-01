@@ -139,7 +139,7 @@ Forge / NeoForge Energy 連携を含む）。
 これらは DF11ZomGraves 版で追加されたものです。1.12.2 の定義ファイルに影響は
 ありません（未使用なら無視されます）。
 
-### MOD 連携タグ（1.20.1 / 1.21.1 / 26.1.2 で追加）
+### MOD 連携タグ（1.20.1 / 1.21.1 / 26.1.2 / 26.4.1）
 
 次のタグは、対応 MOD が入っている場合だけ登録されます。MOD がない環境では
 `{createrpmover}` のような未知のタグとして扱われ、HUD にはそのまま残ります
@@ -175,6 +175,7 @@ Forge / NeoForge Energy 連携を含む）。
 - Applied Energistics 2: `ae2networkover`, `ae2channelsover`, `ae2channelmodeover`,
   `ae2gridpowerover`, `ae2gridmaxpowerover`, `ae2gridpowerusageover`,
   `ae2gridpowerinjectionover`, `ae2channelpowerover`, `ae2cellused`, `ae2celltotal`,
+  `ae2cellfreebytes`（空きバイト数）、`ae2cellfreetypes`（追加できる種類数。どちらもセルなしで 0）、
   `ae2celltypes`, `ae2cellmaxtypes`, `ae2cellcount`, `ae2cellpercent`,
   `ae2cellstatus`, `ae2power`, `ae2maxpower`, `ae2powerpercent`
   （旧名 `ae2network`, `ae2channels`/`ae2channel`, `ae2channelmode`, `ae2gridpower`,
@@ -182,6 +183,9 @@ Forge / NeoForge Energy 連携を含む）。
 - Mekanism: `mekanismradiation`, `mekanismradiationlevel`, `mekanismradiationmax`,
   `mekanismradiationseverity`, `mekanismradiationenabled`, `mekanismradiationpercent`
   （個人線量と環境線量。1.21.1 は Attachment、1.20.1 は Capability を自動で使い分け）
+  また、メインハンドの先頭のエネルギー容器を `mekanismheldenergy`（残量 J）、
+  `mekanismheldenergymax`（容量 J）、`mekanismheldenergypercent`（充電率 %）で表示します。
+  対応しないアイテムでは 0。Forge / NeoForge Energy の FE 値とは単位が違います。
 - Cobblemon: `cobblemonpartysize`、`cobblemonparty1`〜`cobblemonparty6`
   （コンパクト表示）、`cobblemonpartyNspecies`（別名 `...Nname`）、
   `...Nnickname`, `...Nlevel`, `...Nhp`（別名 `...Nhealth`）,
@@ -221,8 +225,8 @@ Create のタグは対象ブロックがない場合も行を消さず、RPM・�
 そのタグだけ空文字になります。HUD 全体は描画され続けます。
 
 Applied Energistics 2 はサーバー権威の値（チャンネル数、グリッド電力、使用量）を
-HUD に出すため、クライアントから `RequestAe2Packet` を送り、サーバーが
-`ResponseAe2Packet` で返す 1 秒周期の往復で更新します。対象は次の順で決まります。
+ネットワーク系のタグを表示している間だけ、最大 20 tick に 1 回問い合わせます。
+セルや手持ちの電力だけを表示する場合は送信しません。対象は次の順で決まります。
 
 1. クロスヘア先の AE2 ブロック（8 ブロック以内）が属するグリッド
 2. クロスヘア先に AE2 グリッドがない場合、インベントリ内のリンク済みワイヤレス端末のグリッド

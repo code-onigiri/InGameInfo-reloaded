@@ -3,8 +3,8 @@
 // The catalog below pins one file per mod for each supported Minecraft version.
 // `downloadDebugMods` resolves every entry into libs/debug-mods so the jars are
 // available offline and visible for inspection. `runClient` and `runServer`
-// resolve only the entries enabled in ext.debugMods (plus their catalog
-// dependencies) and copy those into run/mods.
+// resolve only the entries enabled in ext.debugMods or -PigiDebugMods=ae2,mekanism
+// (plus their catalog dependencies) and copy those into run/mods.
 //
 // Flip entries in the version's build.gradle, for example:
 //   ext.debugMods = [tconstruct: true, cobblemon: false, ...]
@@ -67,7 +67,8 @@ repositories {
             }
         }
         filter {
-            includeGroup 'curse.maven'
+            // ForgeGradle serves the synthetic *_mapped_* versions itself.
+            includeVersionByRegex 'curse\\.maven', '.*', '[0-9]+'
         }
     }
 }
@@ -95,16 +96,18 @@ if (!(flagValues instanceof Map)) {
     throw new GradleException("ext.debugMods must be a Map of true/false values in build.gradle")
 }
 
-def requested = flagValues.findAll { key, value ->
+def override = project.findProperty('igiDebugMods')
+def enabled = override != null ? override.toString().split(',') : flagValues.findAll { key, value ->
     value == true || (value != null && value.toString().equalsIgnoreCase('true'))
-}.keySet().collect { it.toString().trim().toLowerCase(Locale.ROOT) }
+}.keySet()
+def requested = enabled.collect { it.toString().trim().toLowerCase(Locale.ROOT) }
         .findAll { !it.isEmpty() }
         .sort()
 
 def selected = new LinkedHashSet<String>()
 requested.each { name ->
     if (!catalog.containsKey(name)) {
-        throw new GradleException("Unknown debug mod '${name}' enabled in ext.debugMods for ${mcVersion}. " +
+        throw new GradleException("Unknown debug mod '${name}' for ${mcVersion}. " +
                 "Available: ${catalog.keySet().sort().join(', ')}")
     }
     selected.add(name)
@@ -129,21 +132,19 @@ visit = { String name ->
 }
 selected.each { visit(it) }
 
-debugConfiguration.dependencies.clear()
+def missing = []
 expanded.each { name ->
     def coordinate = catalog[name].coord
-    if (forgeDeobf) {
-        // fg.deobf needs a resolvable local artifact. The download task fills
-        // libs/debug-mods before this configuration is resolved.
-        def parts = coordinate.split(':')
-        def artifact = parts[1] + '-' + parts[2]
-        def cut = artifact.lastIndexOf('-')
-        def local = "igiDebug:${artifact.substring(0, cut)}:${artifact.substring(cut + 1)}"
-        debugConfiguration.dependencies.add(dependencies.create(project.fg.deobf(local)))
+    def (_, artifact, version) = coordinate.split(':')
+    def jar = new File(debugModsDir, "${artifact}-${version}.jar")
+    def cached = jar.isFile()
+    if (!cached) {
+        missing.add(dependencies.create(coordinate))
     }
-    else {
-        debugConfiguration.dependencies.add(dependencies.create(coordinate))
-    }
+    // ForgeGradle resolves its input before syncDebugMods can populate flatDir.
+    def source = cached ? "igiDebug:${artifact}:${version}" : coordinate
+    def dependency = forgeDeobf ? project.fg.deobf(source) : files(jar)
+    debugConfiguration.dependencies.add(dependencies.create(dependency))
 }
 
 downloadConfiguration.dependencies.clear()
@@ -172,7 +173,7 @@ tasks.register('downloadDebugMods') {
 
 tasks.register('listDebugMods') {
     group = 'ingameinfo'
-    description = 'Lists the CurseForge Maven debug mod catalog and whether ext.debugMods enables it.'
+    description = 'Lists the CurseForge Maven debug mod catalog and current selection.'
     doLast {
         if (catalog.isEmpty()) {
             println "No debug mods catalogued for ${mcVersion}."
@@ -192,9 +193,16 @@ tasks.register('syncDebugMods') {
     group = 'ingameinfo'
     description = 'Copies the enabled CurseForge Maven debug mods into run/mods and removes the previous selection.'
     outputs.upToDateWhen { false }
-    dependsOn tasks.named('downloadDebugMods')
-
     doLast {
+        if (!missing.isEmpty()) {
+            def downloads = configurations.detachedConfiguration(*missing)
+            copy {
+                from downloads
+                into debugModsDir
+            }
+        }
+        // Resolve before removing the previous selection, even if the download fails.
+        def sourceFiles = debugConfiguration.files
         runModsDir.mkdirs()
         if (markerFile.isFile()) {
             markerFile.readLines().findAll { !it.trim().isEmpty() }.each { name ->
@@ -206,7 +214,6 @@ tasks.register('syncDebugMods') {
             markerFile.delete()
         }
 
-        def sourceFiles = debugConfiguration.files
         if (!sourceFiles.isEmpty()) {
             copy {
                 from sourceFiles

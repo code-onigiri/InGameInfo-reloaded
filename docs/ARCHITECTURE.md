@@ -6,16 +6,16 @@
 versions/1.20.1/   Forge 47.4.0 / Java 17
 versions/1.21.1/   NeoForge 21.1.264 / Java 21
 versions/26.1.2/   NeoForge 26.1.2.122 / Java 25
+versions/26.4.1/   NeoForge 26.4.1.5-beta / Java 25
 ```
 
 Minecraft のバージョン間では Forge / NeoForge の API だけでなく、Mappings・Gradle
 プラグイン・Java のバージョンも変わります。1 つの Gradle プロジェクトで複数バージョンを
 切り替えると壊れやすいため、**バージョンごとに独立した Gradle プロジェクト**にしています。
 
-HUD の計算式を評価する `Expression` は `common/src/main/java/` に置き、
-各バージョンの Gradle プロジェクトがコンパイルします。その他の実装は
-`versions/<version>/` に置きます。共有するのは、複数バージョンで同じソースが
-使える部分だけです。
+各版が [common](../common/README.md) の HUD レイアウト、タグと式の評価、パーサー、
+プリンター、連携 SPI、共通の MOD 連携、表示定義、翻訳、回帰チェックを取り込みます。
+ローダーやゲーム API が異なる部分は `versions/<version>/` に置きます。
 
 ## 処理の流れ（1.20.1 / 1.21.1 / 26.1.2）
 
@@ -34,7 +34,8 @@ HUD の計算式を評価する `Expression` は `common/src/main/java/` に置�
      待つため、`ConfigReloadListener` がリソース再読み込み時に実行）
 3. 毎フレーム `RenderGuiEvent.Post`（1.21.1 / 26.1.2 も同名）
    - `Ticker.isRunning()` を判定
-   - `InGameInfoCore.onTickClient()` がタグを評価して `Info` ツリーを構築
+   - `InGameInfoCore.onTickClient()` が `HudLayout` でタグを評価して `Info` ツリーを構築。
+     近くのプレイヤーの並べ替えと効果一覧の取得は同じクライアント tick 内で共有
    - `InGameInfoCore.onTickRender(GuiGraphicsExtractor)` が描画（26.1.2）
 4. `RenderGuiOverlayEvent.Pre`（1.21.1 / 26.1.2 は `RenderGuiLayerEvent.Pre`。
    26.1.2 のデバッグオーバーレイはレイヤー名がなく、`canRun` 側で判定）
@@ -101,7 +102,7 @@ HUD は `Ticker.isRunning()` がエディタ表示中も true を返すため、
 
 ### インターフェース
 
-`versions/1.20.1/src/main/java/df11zomgraves/ingameinfo/api/InGameInfoPlugin.java`
+`common/src/main/java/df11zomgraves/ingameinfo/api/InGameInfoPlugin.java`
 
 ```java
 public interface InGameInfoPlugin {
@@ -141,7 +142,7 @@ AE2 の `IInWorldGridNodeHost#getGridNode()` や `IGridNode#getGrid()` はイン
 通常の `Method#invoke` を先に試し、`IllegalAccessException` のときだけ強制アクセスします。
 
 AE2 のチャンネル数・グリッド電力などはサーバー側にしかないため、クライアントは
-`RequestAe2Packet` を 1 秒ごとに送り、サーバーが `ResponseAe2Packet` で返します。
+ネットワーク系タグの評価時だけ `RequestAe2Packet` を最大 20 tick に 1 回送り、サーバーが `ResponseAe2Packet` で返します。
 サーバー側はクロスヘア先の AE2 ブロック → リンク済みワイヤレス端末の順で `IGrid` を
 解決し、`NetworkStatus.fromGrid()` から値を取り出します。どちらもない場合は
 `none` を返し、周辺ノードを勝手に選ぶことはありません。セル系はクライアント側で

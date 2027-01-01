@@ -17,6 +17,7 @@ import df11zomgraves.ingameinfo.value.ValueRegistry;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -49,6 +50,10 @@ public class InGameInfoXML {
 		}
 		modEventBus.addListener(this::clientSetup);
 		InGameInfoArgumentTypes.COMMAND_ARGUMENT_TYPES.register(modEventBus);
+	}
+
+	public static boolean isModLoaded(final String modId) {
+		return ModList.get() != null && ModList.get().isLoaded(modId);
 	}
 
 	private void clientSetup(final FMLClientSetupEvent event) {

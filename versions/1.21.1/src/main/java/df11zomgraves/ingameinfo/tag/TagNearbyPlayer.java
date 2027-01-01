@@ -34,7 +34,6 @@ public abstract class TagNearbyPlayer extends Tag {
 	};
 	protected static Player[] nearbyPlayers = null;
 	private static ClientLevel nearbyPlayersWorld = null;
-	private static long lastNearbyPlayersUpdate = 0L;
 	protected final int index;
 
 	public TagNearbyPlayer(final int index) {
@@ -78,8 +77,7 @@ public abstract class TagNearbyPlayer extends Tag {
 			return;
 		}
 
-		final long now = System.currentTimeMillis();
-		if (nearbyPlayers != null && world == nearbyPlayersWorld && now - lastNearbyPlayersUpdate < 1000L) {
+		if (nearbyPlayers != null && world == nearbyPlayersWorld) {
 			return;
 		}
 
@@ -94,7 +92,6 @@ public abstract class TagNearbyPlayer extends Tag {
 		Collections.sort(playerList, PLAYER_DISTANCE_COMPARATOR);
 		nearbyPlayers = playerList.toArray(new Player[playerList.size()]);
 		nearbyPlayersWorld = world;
-		lastNearbyPlayersUpdate = now;
 	}
 
 	public static class Name extends TagNearbyPlayer {
@@ -218,5 +215,6 @@ public abstract class TagNearbyPlayer extends Tag {
 
 	public static void releaseResources() {
 		nearbyPlayers = null;
+		nearbyPlayersWorld = null;
 	}
 }

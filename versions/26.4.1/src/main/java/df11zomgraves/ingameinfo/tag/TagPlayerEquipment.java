@@ -206,15 +206,15 @@ public abstract class TagPlayerEquipment extends Tag {
 			if (player == null) {
 				return "";
 			}
-			String itemTag = "";
+			final StringBuilder itemTag = new StringBuilder(108);
 			for (int i = this.slot * 9; i < this.slot * 9 + 9; i++) {
 				final ItemStack itemStack = player.getInventory().getItem(i);
 				
 				final InfoItem item = new InfoItem(itemStack, true, 0, 0, true);
 				info.add(item);
-				itemTag += getIconTag(item) + " ";
+				itemTag.append(getIconTag(item)).append(' ');
 			}
-			return itemTag;
+			return itemTag.toString();
 		}
 	}
 

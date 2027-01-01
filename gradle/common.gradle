@@ -1,0 +1,19 @@
+sourceSets.main.java.srcDir '../../common/src/main/java'
+sourceSets.main.resources.srcDirs '../../common/src/main/resources', 'src/generated/resources'
+// Keep main()-based checks separate from Gradle's JUnit discovery.
+sourceSets.create('hudChecks') {
+    java.srcDir '../../common/src/test/java'
+    compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.register('checkExpressions', JavaExec) {
+    group = 'verification'
+    description = 'Checks HUD expressions, layout and optional integrations.'
+    classpath = sourceSets.hudChecks.output + sourceSets.hudChecks.compileClasspath
+    mainClass = 'df11zomgraves.ingameinfo.HudChecks'
+}
+tasks.named('check') { dependsOn 'checkExpressions' }
